@@ -27,7 +27,8 @@ from config import (
     API_ID, API_HASH, SESSION_STRING, GROQ_API_KEY, CURATOR_CHANNEL_ID, JUNK_KEYWORDS,
     REQUEST_TIMEOUT, CHECK_INTERVAL_SECONDS, BRAND_COLORS, PLATFORM_SPECS, PRO_TIPS,
     REBRAND_KEYWORDS, URGENCY_KEYWORDS, COMMERCIAL_KEYWORDS, COMPETITOR_KEYWORDS,
-    BUYER_PAIN_KEYWORDS, SELLER_SHIELD_TERMS, GUIDE_KEYWORDS, FIX_KEYWORDS, NEWS_KEYWORDS
+    BUYER_PAIN_KEYWORDS, SELLER_SHIELD_TERMS, GUIDE_KEYWORDS, FIX_KEYWORDS, NEWS_KEYWORDS,
+    DATA_DIR
 )
 from config import rules as CONFIG_RULES
 
@@ -101,7 +102,7 @@ _JOINCHAT_HASH_RE = re.compile(r'joinchat/([A-Za-z0-9_\-]+)')
 # Core IPTV Terms for relevance filtering
 _CORE_TERMS = ["iptv", "tivimate", "smarters", "firestick", "m3u", "streaming", "buffer", "dns", "rebrand", "ott", "xciptv", "xstream", "strong8k", "b1g", "apk"]
 
-_DEDUP_PATH = os.path.join("data", "curator_dedup.jsonl")
+_DEDUP_PATH = os.path.join(DATA_DIR, "curator_dedup.jsonl")
 _DEDUP_CACHE: List[Dict[str, Any]] = []
 _POSTED_LINKS_CACHE: Set[str] = set()
 _POSTED_TITLES_HASH: Set[int] = set()
@@ -1356,12 +1357,12 @@ def _save_platform_images(title: str, topic: str, images: dict) -> None:
         persist = (os.environ.get("PERSIST_IMAGES", "").strip().lower() in ("1", "true", "yes"))
         if not persist:
             return
-        os.makedirs(os.path.join("data", "images"), exist_ok=True)
+        os.makedirs(os.path.join(DATA_DIR, "images"), exist_ok=True)
         base = re.sub(r'[^A-Za-z0-9_\-]+', '_', (title or 'aura_apex'))[:60]
         for name, b in (images or {}).items():
             if not b:
                 continue
-            fp = os.path.join("data", "images", f"{base}_{topic}_{name}.jpg")
+            fp = os.path.join(DATA_DIR, "images", f"{base}_{topic}_{name}.jpg")
             try:
                 with open(fp, "wb") as f:
                     f.write(b)
@@ -1643,12 +1644,12 @@ def local_store_enabled() -> bool:
     v = os.environ.get("PERSIST_POSTS", "").strip().lower()
     if v in ("1", "true", "yes"):
         try:
-            os.makedirs("data", exist_ok=True)
+            os.makedirs(DATA_DIR, exist_ok=True)
         except Exception:
             pass
         return True
     try:
-        os.makedirs("data", exist_ok=True)
+        os.makedirs(DATA_DIR, exist_ok=True)
         return True
     except Exception:
         return False
@@ -1672,11 +1673,11 @@ def append_local_link(link: str) -> None:
     if not local_store_enabled():
         return
     try:
-        os.makedirs("data", exist_ok=True)
+        os.makedirs(DATA_DIR, exist_ok=True)
     except Exception:
         pass
-    p1 = os.path.join("data", "posted_links.json")
-    p2 = os.path.join("data", "posted_links.jsonl")
+    p1 = os.path.join(DATA_DIR, "posted_links.json")
+    p2 = os.path.join(DATA_DIR, "posted_links.jsonl")
     try:
         with open(p1, "a", encoding="utf-8") as f:
             f.write(link.strip() + "\n")
@@ -2172,7 +2173,7 @@ async def curator_loop():
 async def dead_link_sentinel(client: TelegramClient, channel_id: int):
     while True:
         try:
-            p = os.path.join("data", "posted_links.jsonl")
+            p = os.path.join(DATA_DIR, "posted_links.jsonl")
             if not os.path.exists(p):
                 await asyncio.sleep(21600)
                 continue

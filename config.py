@@ -14,8 +14,26 @@ def load_json_config(path, default):
             return default
     return default
 
+# Persistent Data Directory (Critical for Render/Docker)
+DATA_DIR = os.getenv("DATA_DIR", "data")
+if not os.path.isabs(DATA_DIR):
+    DATA_DIR = os.path.abspath(DATA_DIR)
+
+if not os.path.exists(DATA_DIR):
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+    except Exception:
+        pass
+
 # Load rules from external JSON
-RULES_PATH = os.path.join("data", "rules.json")
+RULES_PATH = os.path.join(DATA_DIR, "rules.json")
+# If rules.json doesn't exist in DATA_DIR, try to copy it from local 'data' if it exists
+if not os.path.exists(RULES_PATH) and os.path.exists(os.path.join("data", "rules.json")):
+    try:
+        import shutil
+        shutil.copy2(os.path.join("data", "rules.json"), RULES_PATH)
+    except Exception:
+        pass
 
 def get_rules():
     """Dynamically load and return the latest rules from rules.json."""
@@ -31,9 +49,10 @@ CURATOR_CHANNEL_ID = os.getenv("CURATOR_CHANNEL_ID")
 TARGET_CHANNEL_ID = os.getenv("TARGET_CHANNEL_ID")
 CHANNEL_INVITE_LINK = os.getenv("CHANNEL_INVITE_LINK")
 ADMIN_LEADS_CHANNEL_ID = os.getenv("ADMIN_LEADS_CHANNEL_ID")
-DB_FILE = os.getenv("DB_FILE", "gold_leads.db")
-WAITING_FOR_CODE_FILE = "WAITING_FOR_CODE"
-BLACKLIST_FILE = "blacklist.txt"
+
+DB_FILE = os.path.join(DATA_DIR, os.getenv("DB_FILE", "gold_leads.db"))
+WAITING_FOR_CODE_FILE = os.path.join(DATA_DIR, "WAITING_FOR_CODE")
+BLACKLIST_FILE = os.path.join(DATA_DIR, "blacklist.txt")
 KEEP_ALIVE_SECRET = os.getenv("KEEP_ALIVE_SECRET", "change_me")
 PORT = int(os.getenv("PORT", 8080))
 

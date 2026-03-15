@@ -43,7 +43,8 @@ from config import (
     BANNED_ZONES, BANNED_CURRENCIES, JUNK_KEYWORDS, 
     TIER_3_CODES, TIER_1_INDICATORS, SENTIMENT_BLACKLIST, ADMIN_LEADS_CHANNEL_ID,
     DB_FILE, BLACKLIST_FILE, BUYER_PAIN_KEYWORDS, SELLER_SHIELD_TERMS, ESSENTIAL_HASHTAGS,
-    REBRAND_KEYWORDS, URGENCY_KEYWORDS, COMMERCIAL_KEYWORDS, COMPETITOR_KEYWORDS
+    REBRAND_KEYWORDS, URGENCY_KEYWORDS, COMMERCIAL_KEYWORDS, COMPETITOR_KEYWORDS,
+    DATA_DIR
 )
 from config import SESSION_STRING as CONFIG_SESSION_STRING
 
@@ -440,29 +441,29 @@ async def safe_send_dm(client: Any, peer: Any, message: str, tzinfo: Any = None)
     await _save_dm_log_async(logs)
     return False
 # Constants
-SESSION_NAME = 'aura_apex_supreme_session'
-STATS_FILE = 'supreme_stats.json'
+SESSION_NAME = os.path.join(DATA_DIR, 'aura_apex_supreme_session')
+STATS_FILE = os.path.join(DATA_DIR, 'supreme_stats.json')
 _stats_cache = None
-PROCESSED_GROUPS = 'supreme_groups.json'
-PROCESSED_LEADS = 'supreme_leads.json'
+PROCESSED_GROUPS = os.path.join(DATA_DIR, 'supreme_groups.json')
+PROCESSED_LEADS = os.path.join(DATA_DIR, 'supreme_leads.json')
 # BLACKLIST_FILE is now imported from config
-PROXY_FILE = 'proxy.txt'
-POTENTIAL_TARGETS = os.path.join("data", "potential_targets.json")
-REJECTED_GROUPS = 'rejected_groups.json'
-JOIN_ATTEMPTS_LOG = 'join_attempts.json'
-PROSPECT_CATALOG_FILE = 'prospect_catalog.json'
-SOURCE_KPIS_FILE = 'source_kpis.json'
-VERIFIED_INVITES_FILE = 'cached_invites.json'
-TARGETS_FILE = os.path.join("data", "targets.json")
+PROXY_FILE = os.path.join(DATA_DIR, 'proxy.txt')
+POTENTIAL_TARGETS = os.path.join(DATA_DIR, "potential_targets.json")
+REJECTED_GROUPS = os.path.join(DATA_DIR, 'rejected_groups.json')
+JOIN_ATTEMPTS_LOG = os.path.join(DATA_DIR, 'join_attempts.json')
+PROSPECT_CATALOG_FILE = os.path.join(DATA_DIR, 'prospect_catalog.json')
+SOURCE_KPIS_FILE = os.path.join(DATA_DIR, 'source_kpis.json')
+VERIFIED_INVITES_FILE = os.path.join(DATA_DIR, 'cached_invites.json')
+TARGETS_FILE = os.path.join(DATA_DIR, "targets.json")
 RESOLVE_RATE_TOKENS = 5
 RESOLVE_RATE_INTERVAL = 60
 JOIN_RATE_TOKENS = 10
 JOIN_RATE_INTERVAL = 3600
 BUYER_INTENT_KEYWORDS = []
 MARKET = os.environ.get("MARKET", "").lower()
-ENTITY_CACHE_FILE = 'entity_cache.json'
-CANDIDATE_QUEUE_FILE = 'candidate_queue.json'
-RESOLVE_COOLDOWN_FILE = 'resolve_cooldowns.json'
+ENTITY_CACHE_FILE = os.path.join(DATA_DIR, 'entity_cache.json')
+CANDIDATE_QUEUE_FILE = os.path.join(DATA_DIR, 'candidate_queue.json')
+RESOLVE_COOLDOWN_FILE = os.path.join(DATA_DIR, 'resolve_cooldowns.json')
 class _SlidingWindowLimiter:
     def __init__(self, max_actions, window_sec):
         self.max_actions = max_actions
@@ -1332,7 +1333,7 @@ async def _code_callback():
         env_code = (os.environ.get("TELEGRAM_CODE") or "").strip()
         if env_code:
             return env_code
-        path = os.path.join(os.getcwd(), "WAITING_FOR_CODE")
+        path = WAITING_FOR_CODE_FILE
         deadline = time.time() + 180
         while time.time() < deadline:
             if os.path.exists(path):
@@ -1889,7 +1890,7 @@ async def join_safe(request_callable, link, title):
         return None
 async def _save_potential_async(link, title, members, source_gid):
     try:
-        os.makedirs("data", exist_ok=True)
+        os.makedirs(DATA_DIR, exist_ok=True)
     except Exception as e:
         logger.debug(f"Failed to create data dir: {e}")
     try:
